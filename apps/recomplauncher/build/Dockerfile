@@ -20,6 +20,28 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends $REQUIRED_PACKAGES && \
     rm -rf /var/lib/apt/lists/*
 
+# Firefox from Mozilla's official apt repo (the Ubuntu package is a snap shim that does not run in a container; same
+# approach as the gow firefox/xfce images). Used for the links inside the launcher (game settings, readmes on GitHub),
+# so the user does not need to copy URLs out of the Moonlight stream.
+RUN <<_INSTALL_FIREFOX
+set -e
+apt-get update
+apt-get install -y --no-install-recommends wget ca-certificates
+install -d -m 0755 /etc/apt/keyrings
+wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O /etc/apt/keyrings/packages.mozilla.org.asc
+echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list
+printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla
+apt-get update
+apt-get install -y --no-install-recommends firefox
+rm -rf /var/lib/apt/lists/*
+# Make links open in Firefox (xdg-open honours BROWSER and the mime defaults)
+mkdir -p /etc/xdg /etc/firefox/policies
+printf '[Default Applications]\nx-scheme-handler/http=firefox.desktop\nx-scheme-handler/https=firefox.desktop\ntext/html=firefox.desktop\n' > /etc/xdg/mimeapps.list
+printf '{"policies":{"AppAutoUpdate":false,"OverrideFirstRunPage":"","OverridePostUpdatePage":"","DontCheckDefaultBrowser":true}}\n' > /etc/firefox/policies/policies.json
+_INSTALL_FIREFOX
+ENV BROWSER=/usr/bin/firefox
+ENV MOZ_ENABLE_WAYLAND=1
+
 # Pinned release (beta). Assets: https://github.com/elripalda/RecompLauncher/releases
 ARG RECOMP_VERSION=0.95.0-beta.1
 ARG RECOMP_BASE_URL=https://github.com/elripalda/RecompLauncher/releases/download
