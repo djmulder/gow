@@ -13,6 +13,7 @@ ARG REQUIRED_PACKAGES=" \
     xdg-utils \
     libnotify4 \
     libsecret-1-0 \
+    vkbasalt \
     "
 
 RUN apt-get update && \
