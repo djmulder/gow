@@ -43,7 +43,7 @@ ENV BROWSER=/usr/bin/firefox
 ENV MOZ_ENABLE_WAYLAND=1
 
 # Pinned release (beta). Assets: https://github.com/elripalda/RecompLauncher/releases
-ARG RECOMP_VERSION=0.95.0-beta.1
+ARG RECOMP_VERSION=0.95.0-beta.2
 ARG RECOMP_BASE_URL=https://github.com/elripalda/RecompLauncher/releases/download
 
 WORKDIR /tmp
